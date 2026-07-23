@@ -1,6 +1,6 @@
 import './style.css';
 import { StorageService } from './services/StorageService.js';
-import { TaskService } from './services/TaskService.js';
+import { TaskService } from './models/Task.js';
 import { UIController } from './ui/UIController.js';
 
 document.addEventListener('DOMContentLoaded', () => {

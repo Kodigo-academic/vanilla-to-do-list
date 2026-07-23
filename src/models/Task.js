@@ -1,4 +1,10 @@
-import { Task } from '../models/Task.js';
+class Task {
+    constructor(text) {
+        this.id = Date.now();
+        this.text = text;
+        this.completed = false;
+    }
+}
 
 export class TaskService {
     constructor(storageService) {
