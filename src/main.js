@@ -3,7 +3,8 @@ import { loadTasks, saveTasks } from './services/StorageService';
 import {
     createTask,
     toggleTaskStatus,
-    removeTask
+    removeTask,
+    getFilteredTasks
 } from './services/TaskService.js';
 import { createTaskElement } from './ui/TaskRenderer.js';
 
@@ -65,17 +66,7 @@ function renderTasks() {
     const taskList = document.getElementById('taskList');
     taskList.innerHTML = '';
 
-    let filteredTasks = tasks;
-
-    if (currentFilter === 'active') {
-        filteredTasks = tasks.filter(function (task) {
-            return !task.completed;
-        });
-    } else if (currentFilter === 'completed') {
-        filteredTasks = tasks.filter(function (task) {
-            return task.completed;
-        });
-    }
+    const filteredTasks = getFilteredTasks(tasks, currentFilter);
 
     for (let i = 0; i < filteredTasks.length; i++) {
         const task = filteredTasks[i];
