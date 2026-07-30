@@ -5,6 +5,7 @@ import {
     toggleTaskStatus,
     removeTask
 } from './services/TaskService.js';
+import { createTaskElement } from './ui/TaskRenderer.js';
 
 let tasks = [];
 let taskId = 1;
@@ -78,35 +79,15 @@ function renderTasks() {
 
     for (let i = 0; i < filteredTasks.length; i++) {
         const task = filteredTasks[i];
-        const taskDiv = document.createElement('div');
 
-        taskDiv.className = 'task-item';
+        const taskElement = createTaskElement(
+            task,
+            toggleTask,
+            deleteTask
+        );
 
-        if (task.completed) {
-            taskDiv.className = 'task-item completed';
-        }
+        taskList.appendChild(taskElement);
 
-        taskDiv.innerHTML =
-            `<span>${task.text}</span>
-            <div class="task-buttons">
-              <button class="complete-btn" data-id="${task.id}">
-                ${task.completed ? "Reactivar" : "Completar"}
-              </button>
-              <button class="delete-btn" data-id="${task.id}">Eliminar</button>
-            </div>`;
-
-        const completeBtn = taskDiv.querySelector('.complete-btn');
-        const deleteBtn = taskDiv.querySelector('.delete-btn');
-
-        completeBtn.onclick = function () {
-            toggleTask(parseInt(this.getAttribute('data-id')));
-        };
-
-        deleteBtn.onclick = function () {
-            deleteTask(parseInt(this.getAttribute('data-id')));
-        };
-
-        taskList.appendChild(taskDiv);
     }
 
     if (filteredTasks.length === 0) {
