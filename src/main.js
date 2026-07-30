@@ -1,15 +1,15 @@
 import './style.css';
+import { loadTasks, saveTasks } from './services/StorageService';
 
 let tasks = [];
 let taskId = 1;
 let currentFilter = 'all';
 
 window.onload = function () {
-    const savedTasks = localStorage.getItem('tasks');
+    tasks = loadTasks();
 
-    if (savedTasks) {
-        tasks = JSON.parse(savedTasks);
-        taskId = tasks.length > 0 ? Math.max(...tasks.map(task => task.id)) + 1 : 1;
+    if (tasks.length > 0) {
+        taskId = Math.max(...tasks.map(task => task.id)) + 1;
     }
 
     document.getElementById('addBtn').onclick = addTask;
@@ -54,8 +54,7 @@ function addTask() {
     };
 
     tasks.push(newTask);
-    localStorage.setItem('tasks', JSON.stringify(tasks));
-
+    saveTasks(tasks);
     taskInput.value = '';
 
     refreshUI();
@@ -123,7 +122,7 @@ function toggleTask(id) {
         }
     }
 
-    localStorage.setItem('tasks', JSON.stringify(tasks));
+    saveTasks(tasks);
 
     refreshUI();
 }
@@ -139,7 +138,7 @@ function deleteTask(id) {
 
     tasks = newTasks;
 
-    localStorage.setItem('tasks', JSON.stringify(tasks));
+    saveTasks(tasks);
 
     refreshUI();
 }
