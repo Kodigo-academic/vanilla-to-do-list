@@ -1,84 +1,69 @@
-import './style.css'
-import { initializeApp } from './app';
+import "./style.css";
+import { initializeApp } from "./app";
+import { loadTasks, saveTasks } from "./services/storageService";
 
 let tasks = [];
 let taskId = 1;
-let currentFilter = 'all';
-
+let currentFilter = "all";
 
 window.onload = () => {
+  tasks = loadTasks();
 
-    const savedTasks = localStorage.getItem('tasks');
+  taskId = tasks.length > 0 ? Math.max(...tasks.map((task) => task.id)) + 1 : 1;
 
-    if (savedTasks) {
-        tasks = JSON.parse(savedTasks);
-        taskId = tasks.length > 0
-            ? Math.max(...tasks.map(task => task.id)) + 1
-            : 1;
-    }
-
-    initializeApp(
-        addTask,
-        filterTasks,
-        renderTasks,
-        updateStats
-    );
+  initializeApp(addTask, filterTasks, renderTasks, updateStats);
 };
 
 function addTask() {
-    let input = document.getElementById('taskInput');
-    let text = input.value;
-    
-    if (text == '') {
-        alert('Por favor escribe una tarea');
-        return;
-    }
-    
+  let input = document.getElementById("taskInput");
+  let text = input.value;
 
-    let newTask = {
-        id: taskId++,
-        text: text,
-        completed: false,
-        createdAt: new Date().toISOString()
-    };
-    
-    tasks.push(newTask);
-    localStorage.setItem('tasks', JSON.stringify(tasks));
-    
-    input.value = '';
-    
-    renderTasks();
-    updateStats();
+  if (text == "") {
+    alert("Por favor escribe una tarea");
+    return;
+  }
+
+  let newTask = {
+    id: taskId++,
+    text: text,
+    completed: false,
+    createdAt: new Date().toISOString(),
+  };
+
+  tasks.push(newTask);
+  saveTasks(tasks);
+
+  input.value = "";
+
+  renderTasks();
+  updateStats();
 }
 
-
 function renderTasks() {
-    let taskList = document.getElementById('taskList');
-    taskList.innerHTML = ''; 
+  let taskList = document.getElementById("taskList");
+  taskList.innerHTML = "";
 
-    let filteredTasks = tasks;
-    if (currentFilter == 'active') {
-        filteredTasks = tasks.filter(function(task) {
-            return !task.completed;
-        });
-    } else if (currentFilter == 'completed') {
-        filteredTasks = tasks.filter(function(task) {
-            return task.completed;
-        });
+  let filteredTasks = tasks;
+  if (currentFilter == "active") {
+    filteredTasks = tasks.filter(function (task) {
+      return !task.completed;
+    });
+  } else if (currentFilter == "completed") {
+    filteredTasks = tasks.filter(function (task) {
+      return task.completed;
+    });
+  }
+
+  for (let i = 0; i < filteredTasks.length; i++) {
+    let task = filteredTasks[i];
+    let taskDiv = document.createElement("div");
+    taskDiv.className = "task-item";
+
+    if (task.completed) {
+      taskDiv.className = "task-item completed";
     }
-    
 
-    for (let i = 0; i < filteredTasks.length; i++) {
-        let task = filteredTasks[i];
-        let taskDiv = document.createElement('div');
-        taskDiv.className = 'task-item';
-        
-        if (task.completed) {
-            taskDiv.className = 'task-item completed';
-        }
-        
-        taskDiv.innerHTML = 
-            `<span>${task.text}</span>
+    taskDiv.innerHTML = `<span>${task.text}</span>
             <div class="task-buttons">
               <button class="complete-btn" data-id="${task.id}">
                 ${task.completed ? "Reactivar" : "Completar"}
@@ -86,85 +71,92 @@ function renderTasks() {
               <button class="delete-btn" data-id="${task.id}">Eliminar</button>
             </div>`;
 
-        let completeBtn = taskDiv.querySelector('.complete-btn');
-        let deleteBtn = taskDiv.querySelector('.delete-btn');
-        
-        completeBtn.onclick = function() {
-            toggleTask(parseInt(this.getAttribute('data-id')));
-        };
-        
-        deleteBtn.onclick = function() {
-            deleteTask(parseInt(this.getAttribute('data-id')));
-        };
-        
-        taskList.appendChild(taskDiv);
-    }
-    
-    if (filteredTasks.length === 0) {
-        taskList.innerHTML = '<p style="text-align: center; color: #999; padding: 20px;">No hay tareas para mostrar</p>';
-    }
+    let completeBtn = taskDiv.querySelector(".complete-btn");
+    let deleteBtn = taskDiv.querySelector(".delete-btn");
+
+    completeBtn.onclick = function () {
+      toggleTask(parseInt(this.getAttribute("data-id")));
+    };
+
+    deleteBtn.onclick = function () {
+      deleteTask(parseInt(this.getAttribute("data-id")));
+    };
+
+    taskList.appendChild(taskDiv);
+  }
+
+  if (filteredTasks.length === 0) {
+    taskList.innerHTML =
+      '<p style="text-align: center; color: #999; padding: 20px;">No hay tareas para mostrar</p>';
+  }
 }
 
 function toggleTask(id) {
-    for (let i = 0; i < tasks.length; i++) {
-        if (tasks[i].id == id) {
-            tasks[i].completed = !tasks[i].completed;
-            break;
-        }
+  for (let i = 0; i < tasks.length; i++) {
+    if (tasks[i].id == id) {
+      tasks[i].completed = !tasks[i].completed;
+      break;
     }
-    
-    localStorage.setItem('tasks', JSON.stringify(tasks));
-    
-    renderTasks();
-    updateStats();
+  }
+
+  saveTasks(tasks);
+
+  renderTasks();
+  updateStats();
 }
 
 function deleteTask(id) {
-    let newTasks = [];
-    for (let i = 0; i < tasks.length; i++) {
-        if (tasks[i].id != id) {
-            newTasks.push(tasks[i]);
-        }
+  let newTasks = [];
+  for (let i = 0; i < tasks.length; i++) {
+    if (tasks[i].id != id) {
+      newTasks.push(tasks[i]);
     }
-    tasks = newTasks;
-    localStorage.setItem('tasks', JSON.stringify(tasks));
-    
-    renderTasks();
-    updateStats();
+  }
+  tasks = newTasks;
+  saveTasks(tasks);
+
+  renderTasks();
+  updateStats();
 }
 
 function filterTasks(filter) {
-    currentFilter = filter;
-    
-    let buttons = document.querySelectorAll('.filter-btn');
-    for (let i = 0; i < buttons.length; i++) {
-        buttons[i].classList.remove('active');
-    }
-    
-    if (filter == 'all') {
-        buttons[0].classList.add('active');
-    } else if (filter == 'active') {
-        buttons[1].classList.add('active');
-    } else {
-        buttons[2].classList.add('active');
-    }
-    
-    renderTasks();
+  currentFilter = filter;
+
+  let buttons = document.querySelectorAll(".filter-btn");
+  for (let i = 0; i < buttons.length; i++) {
+    buttons[i].classList.remove("active");
+  }
+
+  if (filter == "all") {
+    buttons[0].classList.add("active");
+  } else if (filter == "active") {
+    buttons[1].classList.add("active");
+  } else {
+    buttons[2].classList.add("active");
+  }
+
+  renderTasks();
 }
 
 function updateStats() {
-    let total = tasks.length;
-    let completed = 0;
-    let active = 0;
-    
-    for (let i = 0; i < tasks.length; i++) {
-        if (tasks[i].completed) {
-            completed++;
-        } else {
-            active++;
-        }
+  let total = tasks.length;
+  let completed = 0;
+  let active = 0;
+
+  for (let i = 0; i < tasks.length; i++) {
+    if (tasks[i].completed) {
+      completed++;
+    } else {
+      active++;
     }
-    
-    let statsDiv = document.getElementById('stats');
-    statsDiv.innerHTML = 'Total: ' + total + ' | Completadas: ' + completed + ' | Activas: ' + active;
+  }
+
+  let statsDiv = document.getElementById("stats");
+  statsDiv.innerHTML =
+    "Total: " +
+    total +
+    " | Completadas: " +
+    completed +
+    " | Activas: " +
+    active;
 }
