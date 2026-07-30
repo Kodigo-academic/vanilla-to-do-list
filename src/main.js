@@ -9,14 +9,17 @@ import {
     getFilteredTasks,
     getStats
 } from './services/taskService';
+import {
+    renderTasks as renderTaskList,
+    renderStats
+} from "./ui/ui";
 
 window.onload = () => {
   initializeTasks();
   initializeApp(
     addTask, 
     filterTasks, 
-    renderTasks, 
-    updateStats
+    refreshUI
   );
 };
 
@@ -37,56 +40,35 @@ function addTask() {
 
     input.value = '';
 
-    renderTasks();
-
-    updateStats();
+    refreshUI();
 }
 
-function renderTasks() {
-  let taskList = document.getElementById("taskList");
-  taskList.innerHTML = "";
+function refreshUI() {
 
-  const filteredTasks = getFilteredTasks();
+    renderTaskList(
+        getFilteredTasks(),
+        handleToggleTask,
+        handleDeleteTask
+    );
 
-  for (let i = 0; i < filteredTasks.length; i++) {
-    let task = filteredTasks[i];
-    let taskDiv = document.createElement("div");
-    taskDiv.className = "task-item";
+    renderStats(
+        getStats()
+    );
 
-    if (task.completed) {
-      taskDiv.className = "task-item completed";
-    }
+}
 
-    taskDiv.innerHTML = `<span>${task.text}</span>
-            <div class="task-buttons">
-              <button class="complete-btn" data-id="${task.id}">
-                ${task.completed ? "Reactivar" : "Completar"}
-              </button>
-              <button class="delete-btn" data-id="${task.id}">Eliminar</button>
-            </div>`;
+function handleToggleTask(id) {
 
-    let completeBtn = taskDiv.querySelector(".complete-btn");
-    let deleteBtn = taskDiv.querySelector(".delete-btn");
+    taskServiceToggle(id);
+    refreshUI();
 
-    completeBtn.onclick = function () {
-      taskServiceToggle(parseInt(this.getAttribute("data-id")));
-        renderTasks();
-        updateStats();
-    };
+}
 
-    deleteBtn.onclick = function () {
-      taskServiceDelete(parseInt(this.getAttribute("data-id")));
-      renderTasks();
-      updateStats();
-    };
+function handleDeleteTask(id) {
 
-    taskList.appendChild(taskDiv);
-  }
+    taskServiceDelete(id);
+    refreshUI();
 
-  if (filteredTasks.length === 0) {
-    taskList.innerHTML =
-      '<p style="text-align: center; color: #999; padding: 20px;">No hay tareas para mostrar</p>';
-  }
 }
 
 function toggleTask(id) {
@@ -133,12 +115,6 @@ function filterTasks(filter) {
     buttons[2].classList.add("active");
   }
 
-  renderTasks();
+  refreshUI();
 }
 
-function updateStats() {
-    const stats = getStats();
-
-    document.getElementById('stats').innerHTML =
-        `Total: ${stats.total} | Completadas: ${stats.completed} | Activas: ${stats.active}`;
-}

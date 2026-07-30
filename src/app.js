@@ -1,8 +1,7 @@
 export function initializeApp(
     addTask,
     filterTasks,
-    renderTasks,
-    updateStats
+    refreshUI
 ) {
 
     document.getElementById('addBtn').onclick = addTask;
@@ -21,6 +20,5 @@ export function initializeApp(
         }
     };
 
-    renderTasks();
-    updateStats();
+    refreshUI();
 }
