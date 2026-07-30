@@ -1,5 +1,10 @@
 import './style.css';
 import { loadTasks, saveTasks } from './services/StorageService';
+import {
+    createTask,
+    toggleTaskStatus,
+    removeTask
+} from './services/TaskService.js';
 
 let tasks = [];
 let taskId = 1;
@@ -46,12 +51,7 @@ function addTask() {
         return;
     }
 
-    const newTask = {
-        id: taskId++,
-        text: taskText,
-        completed: false,
-        createdAt: new Date().toISOString()
-    };
+    const newTask = createTask(taskId++, taskText);
 
     tasks.push(newTask);
     saveTasks(tasks);
@@ -115,12 +115,7 @@ function renderTasks() {
 }
 
 function toggleTask(id) {
-    for (let i = 0; i < tasks.length; i++) {
-        if (tasks[i].id === id) {
-            tasks[i].completed = !tasks[i].completed;
-            break;
-        }
-    }
+    tasks = toggleTaskStatus(tasks, id);
 
     saveTasks(tasks);
 
@@ -130,11 +125,7 @@ function toggleTask(id) {
 function deleteTask(id) {
     const newTasks = [];
 
-    for (let i = 0; i < tasks.length; i++) {
-        if (tasks[i].id !== id) {
-            newTasks.push(tasks[i]);
-        }
-    }
+    tasks = removeTask(tasks, id);
 
     tasks = newTasks;
 
