@@ -1,18 +1,21 @@
 import './style.css'
 import './style.css';
 import { loadTasks, saveTasks } from './services/taskStorage.js';
+import {
+    initializeTasks,
+    getTasks,
+    createTask,
+    toggleTask as toggleTaskManager,
+    deleteTask as deleteTaskManager,
+    filterTasks as getFilteredTasks
+} from './services/taskManager.js';
 
-let tasks = [];
-let taskId = 1;
 let currentFilter = 'all';
 
 
 window.onload = function() {
     
-    tasks = loadTasks();
-    taskId = tasks.length > 0
-    ? Math.max(...tasks.map(task => task.id)) + 1
-    : 1;
+    initializeTasks(loadTasks());
     
     document.getElementById('addBtn').onclick = addTask;
     
@@ -42,16 +45,8 @@ function addTask() {
         return;
     }
     
-
-    let newTask = {
-        id: taskId++,
-        text: text,
-        completed: false,
-        createdAt: new Date().toISOString()
-    };
-    
-    tasks.push(newTask);
-    saveTasks(tasks);    
+    createTask(text);
+    saveTasks(getTasks());
     
     input.value = '';
     
@@ -64,7 +59,7 @@ function renderTasks() {
     let taskList = document.getElementById('taskList');
     taskList.innerHTML = ''; 
 
-    let filteredTasks = tasks;
+    const filteredTasks = getFilteredTasks(currentFilter);
     if (currentFilter == 'active') {
         filteredTasks = tasks.filter(function(task) {
             return !task.completed;
@@ -114,29 +109,17 @@ function renderTasks() {
 }
 
 function toggleTask(id) {
-    for (let i = 0; i < tasks.length; i++) {
-        if (tasks[i].id == id) {
-            tasks[i].completed = !tasks[i].completed;
-            break;
-        }
-    }
-    
-    saveTasks(tasks);
-    
+    toggleTaskManager(id);
+    saveTasks(getTasks());
+
     renderTasks();
     updateStats();
 }
 
 function deleteTask(id) {
-    let newTasks = [];
-    for (let i = 0; i < tasks.length; i++) {
-        if (tasks[i].id != id) {
-            newTasks.push(tasks[i]);
-        }
-    }
-    tasks = newTasks;
-    saveTasks(tasks);
-    
+    deleteTaskManager(id);
+    saveTasks(getTasks());
+
     renderTasks();
     updateStats();
 }
@@ -161,18 +144,13 @@ function filterTasks(filter) {
 }
 
 function updateStats() {
-    let total = tasks.length;
-    let completed = 0;
-    let active = 0;
-    
-    for (let i = 0; i < tasks.length; i++) {
-        if (tasks[i].completed) {
-            completed++;
-        } else {
-            active++;
-        }
-    }
-    
-    let statsDiv = document.getElementById('stats');
-    statsDiv.innerHTML = 'Total: ' + total + ' | Completadas: ' + completed + ' | Activas: ' + active;
+    const allTasks = getTasks();
+    const total = allTasks.length;
+    const completed = allTasks.filter(task => task.completed).length;
+    const active = allTasks.filter(task => !task.completed).length;
+
+    const statsDiv = document.getElementById('stats');
+
+    statsDiv.textContent =
+        `Total: ${total} | Completadas: ${completed} | Activas: ${active}`;
 }
