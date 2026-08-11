@@ -1,4 +1,6 @@
 import './style.css'
+import './style.css';
+import { loadTasks, saveTasks } from './services/taskStorage.js';
 
 let tasks = [];
 let taskId = 1;
@@ -6,12 +8,11 @@ let currentFilter = 'all';
 
 
 window.onload = function() {
-    let savedTasks = localStorage.getItem('tasks');
-
-    if (savedTasks) {
-        tasks = JSON.parse(savedTasks);
-        taskId = tasks.length > 0 ? Math.max(...tasks.map(t => t.id)) + 1 : 1;
-    }
+    
+    tasks = loadTasks();
+    taskId = tasks.length > 0
+    ? Math.max(...tasks.map(task => task.id)) + 1
+    : 1;
     
     document.getElementById('addBtn').onclick = addTask;
     
@@ -50,7 +51,7 @@ function addTask() {
     };
     
     tasks.push(newTask);
-    localStorage.setItem('tasks', JSON.stringify(tasks));
+    saveTasks(tasks);    
     
     input.value = '';
     
@@ -120,7 +121,7 @@ function toggleTask(id) {
         }
     }
     
-    localStorage.setItem('tasks', JSON.stringify(tasks));
+    saveTasks(tasks);
     
     renderTasks();
     updateStats();
@@ -134,7 +135,7 @@ function deleteTask(id) {
         }
     }
     tasks = newTasks;
-    localStorage.setItem('tasks', JSON.stringify(tasks));
+    saveTasks(tasks);
     
     renderTasks();
     updateStats();
