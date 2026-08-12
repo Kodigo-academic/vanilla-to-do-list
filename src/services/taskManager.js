@@ -2,7 +2,7 @@ let tasks = [];
 let nextTaskId = 1;
 
 const taskFilters = {
-    all: task => task,
+    all: () => true,
     active: task => !task.completed,
     completed: task => task.completed
 };
