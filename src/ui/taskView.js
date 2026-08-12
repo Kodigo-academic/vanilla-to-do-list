@@ -1,43 +1,50 @@
 export function renderTasks(tasks, onToggleTask, onDeleteTask) {
     const taskList = document.getElementById('taskList');
-    taskList.innerHTML = '';
 
     if (tasks.length === 0) {
-        const emptyMessage = document.createElement('p');
-        emptyMessage.style.textAlign = 'center';
-        emptyMessage.style.color = '#999';
-        emptyMessage.style.padding = '20px';
-        emptyMessage.textContent = 'No hay tareas para mostrar';
-        taskList.appendChild(emptyMessage);
+        taskList.replaceChildren(createEmptyMessage());
         return;
     }
 
-    tasks.forEach(task => {
-        const taskDiv = document.createElement('div');
-        taskDiv.className = task.completed ? 'task-item completed' : 'task-item';
+    const taskElements = tasks.map(task => createTaskElement(task, onToggleTask, onDeleteTask));
 
-        const taskText = document.createElement('span');
-        taskText.textContent = task.text;
+    taskList.replaceChildren(...taskElements);
+}
 
-        const taskButtons = document.createElement('div');
-        taskButtons.className = 'task-buttons';
+function createEmptyMessage() {
+    const emptyMessage = document.createElement('p');
 
-        const completeButton = document.createElement('button');
-        completeButton.className = 'complete-btn';
-        completeButton.textContent = task.completed ? 'Reactivar' : 'Completar';
-        completeButton.onclick = () => onToggleTask(task.id);
+    emptyMessage.style.textAlign = 'center';
+    emptyMessage.style.color = '#999';
+    emptyMessage.style.padding = '20px';
+    emptyMessage.textContent = 'No hay tareas para mostrar';
 
-        const deleteButton = document.createElement('button');
-        deleteButton.className = 'delete-btn';
-        deleteButton.textContent = 'Eliminar';
-        deleteButton.onclick = () => onDeleteTask(task.id);
+    return emptyMessage;
+}
 
-        taskButtons.appendChild(completeButton);
-        taskButtons.appendChild(deleteButton);
-        taskDiv.appendChild(taskText);
-        taskDiv.appendChild(taskButtons);
-        taskList.appendChild(taskDiv);
-    });
+function createTaskElement(task, onToggleTask, onDeleteTask) {
+    const taskDiv = document.createElement('div');
+    const taskText = document.createElement('span');
+    const taskButtons = document.createElement('div');
+    const completeButton = document.createElement('button');
+    const deleteButton = document.createElement('button');
+
+    taskDiv.className = task.completed ? 'task-item completed' : 'task-item';
+    taskText.textContent = task.text;
+    taskButtons.className = 'task-buttons';
+
+    completeButton.className = 'complete-btn';
+    completeButton.textContent = task.completed ? 'Reactivar' : 'Completar';
+    completeButton.addEventListener('click', () => onToggleTask(task.id));
+
+    deleteButton.className = 'delete-btn';
+    deleteButton.textContent = 'Eliminar';
+    deleteButton.addEventListener('click', () => onDeleteTask(task.id));
+
+    taskButtons.append(completeButton, deleteButton);
+    taskDiv.append(taskText, taskButtons);
+
+    return taskDiv;
 }
 
 export function updateFilterButtons(activeFilter) {
