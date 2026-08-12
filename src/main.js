@@ -15,33 +15,38 @@ import {
 } from './ui/taskView.js';
 
 let currentFilter = 'all';
+let taskInput;
 
-
-window.onload = function() {
-    
+window.addEventListener('load', () => {
     initializeTasks(loadTasks());
-    
-    document.getElementById('addBtn').onclick = addTask;
-    
-    let filterButtons = document.querySelectorAll('.filter-btn');
-    for (let i = 0; i < filterButtons.length; i++) {
-        filterButtons[i].onclick = function() {
-            filterTasks(this.getAttribute('data-filter'));
-        };
-    }
-    
-    document.getElementById('taskInput').onkeypress = function(e) {
-        if (e.key === 'Enter') {
-            addTask();
-        }
-    };
-    
+    initializeEvents();
     refreshTasksView();
-};
+});
+
+function initializeEvents() {
+    const addButton = document.getElementById('addBtn');
+    const filterButtons = document.querySelectorAll('.filter-btn');
+
+    taskInput = document.getElementById('taskInput');
+
+    addButton.addEventListener('click', addTask);
+    taskInput.addEventListener('keydown', handleTaskInputKeydown);
+
+    filterButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            filterTasks(button.dataset.filter);
+        });
+    });
+}
+
+function handleTaskInputKeydown(event) {
+    if (event.key === 'Enter') {
+        addTask();
+    }
+}
 
 function addTask() {
-    const input = document.getElementById('taskInput');
-    const text = input.value;
+    const text = taskInput.value;
     
     if (text === '') {
         alert('Por favor escribe una tarea');
@@ -51,7 +56,7 @@ function addTask() {
     createTask(text);
     saveTasks(getTasks());
     
-    input.value = '';
+    taskInput.value = '';
     
     refreshTasksView();
 }
