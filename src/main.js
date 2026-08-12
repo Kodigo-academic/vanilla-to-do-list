@@ -1,177 +1,97 @@
-import './style.css'
+import './style.css';
+import { loadTasks, saveTasks } from './services/taskStorage.js';
+import {
+    initializeTasks,
+    getTasks,
+    createTask,
+    toggleTask as toggleTaskManager,
+    deleteTask as deleteTaskManager,
+    filterTasks as getFilteredTasks
+} from './services/taskManager.js';
+import {
+    renderTasks,
+    updateFilterButtons,
+    updateStats
+} from './ui/taskView.js';
 
-let tasks = [];
-let taskId = 1;
 let currentFilter = 'all';
+let taskInput;
 
+window.addEventListener('load', () => {
+    initializeTasks(loadTasks());
+    initializeEvents();
+    refreshTasksView();
+});
 
-window.onload = function() {
-    let savedTasks = localStorage.getItem('tasks');
+function initializeEvents() {
+    const addButton = document.getElementById('addBtn');
+    const filterButtons = document.querySelectorAll('.filter-btn');
 
-    if (savedTasks) {
-        tasks = JSON.parse(savedTasks);
-        taskId = tasks.length > 0 ? Math.max(...tasks.map(t => t.id)) + 1 : 1;
+    taskInput = document.getElementById('taskInput');
+
+    addButton.addEventListener('click', addTask);
+    taskInput.addEventListener('keydown', handleTaskInputKeydown);
+
+    filterButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            filterTasks(button.dataset.filter);
+        });
+    });
+}
+
+function handleTaskInputKeydown(event) {
+    if (event.key === 'Enter') {
+        addTask();
     }
-    
-    document.getElementById('addBtn').onclick = addTask;
-    
-    let filterButtons = document.querySelectorAll('.filter-btn');
-    for (let i = 0; i < filterButtons.length; i++) {
-        filterButtons[i].onclick = function() {
-            filterTasks(this.getAttribute('data-filter'));
-        };
-    }
-    
-    document.getElementById('taskInput').onkeypress = function(e) {
-        if (e.key === 'Enter') {
-            addTask();
-        }
-    };
-    
-    renderTasks();
-    updateStats();
-};
+}
 
 function addTask() {
-    let input = document.getElementById('taskInput');
-    let text = input.value;
+    const text = taskInput.value.trim();
     
-    if (text == '') {
+    if (text === '') {
         alert('Por favor escribe una tarea');
         return;
     }
     
-
-    let newTask = {
-        id: taskId++,
-        text: text,
-        completed: false,
-        createdAt: new Date().toISOString()
-    };
+    createTask(text);
+    saveTasks(getTasks());
     
-    tasks.push(newTask);
-    localStorage.setItem('tasks', JSON.stringify(tasks));
+    taskInput.value = '';
     
-    input.value = '';
-    
-    renderTasks();
-    updateStats();
-}
-
-
-function renderTasks() {
-    let taskList = document.getElementById('taskList');
-    taskList.innerHTML = ''; 
-
-    let filteredTasks = tasks;
-    if (currentFilter == 'active') {
-        filteredTasks = tasks.filter(function(task) {
-            return !task.completed;
-        });
-    } else if (currentFilter == 'completed') {
-        filteredTasks = tasks.filter(function(task) {
-            return task.completed;
-        });
-    }
-    
-
-    for (let i = 0; i < filteredTasks.length; i++) {
-        let task = filteredTasks[i];
-        let taskDiv = document.createElement('div');
-        taskDiv.className = 'task-item';
-        
-        if (task.completed) {
-            taskDiv.className = 'task-item completed';
-        }
-        
-        taskDiv.innerHTML = 
-            `<span>${task.text}</span>
-            <div class="task-buttons">
-              <button class="complete-btn" data-id="${task.id}">
-                ${task.completed ? "Reactivar" : "Completar"}
-              </button>
-              <button class="delete-btn" data-id="${task.id}">Eliminar</button>
-            </div>`;
-
-        let completeBtn = taskDiv.querySelector('.complete-btn');
-        let deleteBtn = taskDiv.querySelector('.delete-btn');
-        
-        completeBtn.onclick = function() {
-            toggleTask(parseInt(this.getAttribute('data-id')));
-        };
-        
-        deleteBtn.onclick = function() {
-            deleteTask(parseInt(this.getAttribute('data-id')));
-        };
-        
-        taskList.appendChild(taskDiv);
-    }
-    
-    if (filteredTasks.length === 0) {
-        taskList.innerHTML = '<p style="text-align: center; color: #999; padding: 20px;">No hay tareas para mostrar</p>';
-    }
+    refreshTasksView();
 }
 
 function toggleTask(id) {
-    for (let i = 0; i < tasks.length; i++) {
-        if (tasks[i].id == id) {
-            tasks[i].completed = !tasks[i].completed;
-            break;
-        }
+    const wasUpdated = toggleTaskManager(id);
+
+    if (!wasUpdated) {
+        return;
     }
-    
-    localStorage.setItem('tasks', JSON.stringify(tasks));
-    
-    renderTasks();
-    updateStats();
+
+    saveTasks(getTasks());
+
+    refreshTasksView();
 }
 
 function deleteTask(id) {
-    let newTasks = [];
-    for (let i = 0; i < tasks.length; i++) {
-        if (tasks[i].id != id) {
-            newTasks.push(tasks[i]);
-        }
+    const wasDeleted = deleteTaskManager(id);
+
+    if (!wasDeleted) {
+        return;
     }
-    tasks = newTasks;
-    localStorage.setItem('tasks', JSON.stringify(tasks));
-    
-    renderTasks();
-    updateStats();
+
+    saveTasks(getTasks());
+
+    refreshTasksView();
 }
 
 function filterTasks(filter) {
     currentFilter = filter;
-    
-    let buttons = document.querySelectorAll('.filter-btn');
-    for (let i = 0; i < buttons.length; i++) {
-        buttons[i].classList.remove('active');
-    }
-    
-    if (filter == 'all') {
-        buttons[0].classList.add('active');
-    } else if (filter == 'active') {
-        buttons[1].classList.add('active');
-    } else {
-        buttons[2].classList.add('active');
-    }
-    
-    renderTasks();
+    refreshTasksView();
 }
 
-function updateStats() {
-    let total = tasks.length;
-    let completed = 0;
-    let active = 0;
-    
-    for (let i = 0; i < tasks.length; i++) {
-        if (tasks[i].completed) {
-            completed++;
-        } else {
-            active++;
-        }
-    }
-    
-    let statsDiv = document.getElementById('stats');
-    statsDiv.innerHTML = 'Total: ' + total + ' | Completadas: ' + completed + ' | Activas: ' + active;
+function refreshTasksView() {
+    renderTasks(getFilteredTasks(currentFilter), toggleTask, deleteTask);
+    updateFilterButtons(currentFilter);
+    updateStats(getTasks());
 }
