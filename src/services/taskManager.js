@@ -8,7 +8,7 @@ const taskFilters = {
 };
 
 export function initializeTasks(initialTasks) {
-    tasks = initialTasks;
+    tasks = Array.isArray(initialTasks) ? initialTasks : [];
     nextTaskId = tasks.length > 0
         ? Math.max(...tasks.map(task => task.id)) + 1
         : 1;

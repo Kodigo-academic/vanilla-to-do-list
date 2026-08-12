@@ -8,7 +8,9 @@ export function loadTasks() {
     }
 
     try {
-        return JSON.parse(savedTasks);
+        const parsedTasks = JSON.parse(savedTasks);
+
+        return Array.isArray(parsedTasks) ? parsedTasks : [];
     } catch (error) {
         console.error('Error al cargar las tareas:', error);
         return [];

@@ -46,7 +46,7 @@ function handleTaskInputKeydown(event) {
 }
 
 function addTask() {
-    const text = taskInput.value;
+    const text = taskInput.value.trim();
     
     if (text === '') {
         alert('Por favor escribe una tarea');
@@ -62,14 +62,24 @@ function addTask() {
 }
 
 function toggleTask(id) {
-    toggleTaskManager(id);
+    const wasUpdated = toggleTaskManager(id);
+
+    if (!wasUpdated) {
+        return;
+    }
+
     saveTasks(getTasks());
 
     refreshTasksView();
 }
 
 function deleteTask(id) {
-    deleteTaskManager(id);
+    const wasDeleted = deleteTaskManager(id);
+
+    if (!wasDeleted) {
+        return;
+    }
+
     saveTasks(getTasks());
 
     refreshTasksView();
