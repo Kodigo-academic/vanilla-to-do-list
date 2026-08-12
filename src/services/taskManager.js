@@ -1,6 +1,12 @@
 let tasks = [];
 let nextTaskId = 1;
 
+const taskFilters = {
+    all: task => task,
+    active: task => !task.completed,
+    completed: task => task.completed
+};
+
 export function initializeTasks(initialTasks) {
     tasks = initialTasks;
     nextTaskId = tasks.length > 0
@@ -45,13 +51,7 @@ export function deleteTask(id) {
 }
 
 export function filterTasks(filter) {
-    if (filter === 'active') {
-        return tasks.filter(task => !task.completed);
-    }
+    const filterTask = taskFilters[filter] || taskFilters.all;
 
-    if (filter === 'completed') {
-        return tasks.filter(task => task.completed);
-    }
-
-    return tasks;
+    return tasks.filter(filterTask);
 }
